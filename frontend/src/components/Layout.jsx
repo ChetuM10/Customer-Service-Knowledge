@@ -17,12 +17,32 @@ const CUSTOMER_NAV_ITEMS = [
 ];
 
 export default function Layout({ role = "agent" }) {
-  const [theme, setTheme] = useState(
-    () => localStorage.getItem("theme") || "dark",
+  const [isMobile, setIsMobile] = useState(
+    () => window.matchMedia("(max-width: 768px)").matches,
   );
-  const [collapsed, setCollapsed] = useState(false);
+  const [desktopCollapsed, setDesktopCollapsed] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 768px)");
+    const handleChange = (e) => {
+      setIsMobile(e.matches);
+      if (e.matches) setMobileOpen(false);
+    };
+    mq.addEventListener("change", handleChange);
+    return () => mq.removeEventListener("change", handleChange);
+  }, []);
+
+  const collapsed = isMobile ? !mobileOpen : desktopCollapsed;
+  const toggleSidebar = () => {
+    if (isMobile) {
+      setMobileOpen((prev) => !prev);
+    } else {
+      setDesktopCollapsed((prev) => !prev);
+    }
+  };
 
   const navItems = role === "customer" ? CUSTOMER_NAV_ITEMS : AGENT_NAV_ITEMS;
   const activeCustomer = (() => {
@@ -35,32 +55,46 @@ export default function Layout({ role = "agent" }) {
     }
   })();
 
-  // Sync theme to <html data-theme="..."> and save in localStorage
-  useEffect(() => {
-    document.documentElement.setAttribute("data-theme", theme);
-    localStorage.setItem("theme", theme);
-  }, [theme]);
-
-  const toggleTheme = () =>
-    setTheme((prev) => (prev === "dark" ? "light" : "dark"));
-
   const currentPage = navItems.find((item) =>
     location.pathname.startsWith(item.path),
   );
 
   return (
-    <div style={{ display: "flex", minHeight: "100vh", width: "100%" }}>
+    <div style={{ display: "flex", minHeight: "100vh", width: "100%", overflowX: "hidden" }}>
+      {/* Mobile Drawer Backdrop (tap outside to close) */}
+      {isMobile && mobileOpen && (
+        <div
+          onClick={() => setMobileOpen(false)}
+          style={{
+            position: "fixed",
+            inset: 0,
+            backgroundColor: "rgba(24, 24, 27, 0.35)",
+            backdropFilter: "blur(2px)",
+            zIndex: 35,
+          }}
+        />
+      )}
+
+      {/* Spacer on mobile when drawer is open so main content stays stable */}
+      {isMobile && mobileOpen && <div style={{ width: "56px", flexShrink: 0 }} />}
+
       {/* Sidebar */}
       <aside
         style={{
-          width: collapsed ? "72px" : "250px",
+          width: collapsed ? (isMobile ? "56px" : "72px") : isMobile ? "220px" : "250px",
           backgroundColor: "var(--bg-sidebar)",
           borderRight: "1px solid var(--border-color)",
-          padding: collapsed ? "20px 10px" : "20px 14px",
+          boxShadow: isMobile && mobileOpen ? "var(--shadow-modal)" : "none",
+          padding: collapsed ? "16px 8px" : "20px 14px",
           display: "flex",
           flexDirection: "column",
           flexShrink: 0,
           overflow: "hidden",
+          position: isMobile && mobileOpen ? "fixed" : "relative",
+          top: 0,
+          left: 0,
+          bottom: isMobile && mobileOpen ? 0 : "auto",
+          zIndex: isMobile && mobileOpen ? 40 : 1,
           transition: "width 0.2s ease, padding 0.2s ease",
         }}
       >
@@ -111,7 +145,7 @@ export default function Layout({ role = "agent" }) {
 
           <button
             className="btn"
-            onClick={() => setCollapsed((prev) => !prev)}
+            onClick={toggleSidebar}
             title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
             aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
             style={{ padding: "6px", flexShrink: 0 }}
@@ -138,6 +172,7 @@ export default function Layout({ role = "agent" }) {
             <NavLink
               key={item.path}
               to={item.path}
+              onClick={() => isMobile && setMobileOpen(false)}
               title={collapsed ? item.label : undefined}
               style={({ isActive }) => ({
                 display: "flex",
@@ -155,7 +190,7 @@ export default function Layout({ role = "agent" }) {
                   ? "var(--accent-soft)"
                   : "transparent",
                 border: isActive
-                  ? "1px solid rgba(234, 179, 8, 0.35)"
+                  ? "1px solid rgba(202, 138, 4, 0.35)"
                   : "1px solid transparent",
                 transition: "all 0.15s ease",
               })}
@@ -187,47 +222,33 @@ export default function Layout({ role = "agent" }) {
             height: "60px",
             borderBottom: "1px solid var(--border-color)",
             backgroundColor: "var(--bg-sidebar)",
-            padding: "0 28px",
+            padding: isMobile ? "0 14px" : "0 28px",
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
+            gap: "10px",
           }}
         >
-          <h1 style={{ fontSize: "16px", fontWeight: 600 }}>
+          <h1 style={{ fontSize: isMobile ? "15px" : "16px", fontWeight: 600, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
             {currentPage ? currentPage.label : "Dashboard"}
           </h1>
 
-          {/* Portal Switch + Light/Dark Toggle */}
-          <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-            <button
-              className="btn"
-              onClick={() => navigate("/")}
-              title="Switch between Customer & Agent portals"
-            >
-              <span className="material-symbols-outlined" style={{ fontSize: "18px" }}>
-                swap_horiz
-              </span>
-              <span>Switch Portal</span>
-            </button>
-
-            <button
-              className="btn"
-              onClick={toggleTheme}
-              title="Toggle Light/Dark Mode"
-            >
-              <span
-                className="material-symbols-outlined"
-                style={{ fontSize: "18px", color: "var(--accent)" }}
-              >
-                {theme === "dark" ? "light_mode" : "dark_mode"}
-              </span>
-              <span>{theme === "dark" ? "Light" : "Dark"}</span>
-            </button>
-          </div>
+          {/* Portal Switch */}
+          <button
+            className="btn"
+            onClick={() => navigate("/")}
+            title="Switch between Customer & Agent portals"
+            style={{ padding: isMobile ? "6px 10px" : "8px 14px", flexShrink: 0 }}
+          >
+            <span className="material-symbols-outlined" style={{ fontSize: "18px" }}>
+              swap_horiz
+            </span>
+            {!isMobile && <span>Switch Portal</span>}
+          </button>
         </header>
 
         {/* Active Page Renders Here */}
-        <main style={{ flex: 1, padding: "28px", overflowY: "auto" }}>
+        <main style={{ flex: 1, padding: isMobile ? "16px" : "28px", overflowY: "auto" }}>
           <Outlet />
         </main>
 

@@ -12,7 +12,6 @@ const EMPTY_CUSTOMER = {
 
 export default function PortalSelectPage() {
   const navigate = useNavigate();
-  const [theme, setTheme] = useState(() => localStorage.getItem('theme') || 'dark');
   const [customers, setCustomers] = useState([]);
   const [selectedId, setSelectedId] = useState('');
   const [loading, setLoading] = useState(true);
@@ -22,11 +21,6 @@ export default function PortalSelectPage() {
   const [isRegistering, setIsRegistering] = useState(false);
   const [newCustomer, setNewCustomer] = useState(EMPTY_CUSTOMER);
   const [saving, setSaving] = useState(false);
-
-  useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme);
-    localStorage.setItem('theme', theme);
-  }, [theme]);
 
   useEffect(() => {
     const loadCustomers = async () => {
@@ -86,13 +80,6 @@ export default function PortalSelectPage() {
             <div style={{ fontSize: '11.5px', color: 'var(--text-muted)' }}>Customer Service Knowledge Platform</div>
           </div>
         </div>
-
-        <button className="btn" onClick={() => setTheme((p) => (p === 'dark' ? 'light' : 'dark'))}>
-          <span className="material-symbols-outlined" style={{ fontSize: '18px', color: 'var(--accent)' }}>
-            {theme === 'dark' ? 'light_mode' : 'dark_mode'}
-          </span>
-          <span>{theme === 'dark' ? 'Light' : 'Dark'}</span>
-        </button>
       </div>
 
       {/* Main Portal Selection */}
@@ -111,9 +98,9 @@ export default function PortalSelectPage() {
             </div>
           )}
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '20px', alignItems: 'start' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '20px', alignItems: 'stretch' }}>
             {/* Card 1: Customer Portal */}
-            <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+            <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: '16px', height: '100%' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                 <div style={{ width: '44px', height: '44px', borderRadius: '10px', background: 'var(--accent-soft)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                   <span className="material-symbols-outlined" style={{ color: 'var(--accent)', fontSize: '24px' }}>person</span>
@@ -131,7 +118,7 @@ export default function PortalSelectPage() {
               </ul>
 
               {!isRegistering ? (
-                <form onSubmit={handleEnterCustomer} style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginTop: '4px' }}>
+                <form onSubmit={handleEnterCustomer} style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginTop: 'auto' }}>
                   <div className="form-group" style={{ marginBottom: 0 }}>
                     <label className="form-label">Select Your Customer Account</label>
                     {loading ? (
@@ -202,7 +189,7 @@ export default function PortalSelectPage() {
             </div>
 
             {/* Card 2: Agent Workspace */}
-            <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+            <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: '16px', height: '100%' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                 <div style={{ width: '44px', height: '44px', borderRadius: '10px', background: 'rgba(56, 189, 248, 0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                   <span className="material-symbols-outlined" style={{ color: '#38bdf8', fontSize: '24px' }}>admin_panel_settings</span>
@@ -222,7 +209,7 @@ export default function PortalSelectPage() {
               <button
                 className="btn btn-primary"
                 onClick={() => navigate('/agent/analytics')}
-                style={{ justifyContent: 'center', marginTop: '12px', backgroundColor: '#38bdf8', borderColor: '#38bdf8' }}
+                style={{ justifyContent: 'center', marginTop: 'auto', backgroundColor: '#38bdf8', borderColor: '#38bdf8' }}
               >
                 <span className="material-symbols-outlined" style={{ fontSize: '18px' }}>login</span>
                 Enter Agent Workspace

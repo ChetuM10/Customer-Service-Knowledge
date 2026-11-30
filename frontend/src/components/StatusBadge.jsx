@@ -50,29 +50,29 @@ const COLOR_MAP = {
 
   // Amber / Gold (Warning / Review / Medium)
   "In Progress": {
-    color: "#eab308",
-    bg: "rgba(234, 179, 8, 0.12)",
-    border: "rgba(234, 179, 8, 0.35)",
+    color: "#a16207",
+    bg: "rgba(202, 138, 4, 0.12)",
+    border: "rgba(202, 138, 4, 0.35)",
   },
   "Needs agent review": {
-    color: "#eab308",
-    bg: "rgba(234, 179, 8, 0.12)",
-    border: "rgba(234, 179, 8, 0.35)",
+    color: "#a16207",
+    bg: "rgba(202, 138, 4, 0.12)",
+    border: "rgba(202, 138, 4, 0.35)",
   },
   Medium: {
-    color: "#eab308",
-    bg: "rgba(234, 179, 8, 0.12)",
-    border: "rgba(234, 179, 8, 0.35)",
+    color: "#a16207",
+    bg: "rgba(202, 138, 4, 0.12)",
+    border: "rgba(202, 138, 4, 0.35)",
   },
   Premium: {
-    color: "#eab308",
-    bg: "rgba(234, 179, 8, 0.12)",
-    border: "rgba(234, 179, 8, 0.35)",
+    color: "#a16207",
+    bg: "rgba(202, 138, 4, 0.12)",
+    border: "rgba(202, 138, 4, 0.35)",
   },
   Billing: {
-    color: "#f59e0b",
-    bg: "rgba(245, 158, 11, 0.12)",
-    border: "rgba(245, 158, 11, 0.35)",
+    color: "#b45309",
+    bg: "rgba(217, 119, 6, 0.12)",
+    border: "rgba(217, 119, 6, 0.35)",
   },
 
   // Red (Danger / High / Critical / Fraud)
