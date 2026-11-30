@@ -1,22 +1,39 @@
 import { useState, useEffect } from "react";
-import { NavLink, Outlet, useLocation } from "react-router-dom";
+import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 
-const NAV_ITEMS = [
-  { path: "/analytics", label: "Analytics", icon: "analytics" },
-  { path: "/customers", label: "Customers", icon: "person" },
-  { path: "/tickets", label: "Support Tickets", icon: "confirmation_number" },
-  { path: "/categories", label: "Categories", icon: "category" },
-  { path: "/articles", label: "Knowledge Articles", icon: "menu_book" },
-  { path: "/gaps", label: "Knowledge Gaps", icon: "lightbulb" },
-  { path: "/audit-logs", label: "Audit History", icon: "history" },
+const AGENT_NAV_ITEMS = [
+  { path: "/agent/analytics", label: "Analytics", icon: "analytics" },
+  { path: "/agent/customers", label: "Customers", icon: "person" },
+  { path: "/agent/tickets", label: "Support Tickets", icon: "confirmation_number" },
+  { path: "/agent/categories", label: "Categories", icon: "category" },
+  { path: "/agent/articles", label: "Knowledge Articles", icon: "menu_book" },
+  { path: "/agent/gaps", label: "Knowledge Gaps", icon: "lightbulb" },
+  { path: "/agent/audit-logs", label: "Audit History", icon: "history" },
 ];
 
-export default function Layout() {
+const CUSTOMER_NAV_ITEMS = [
+  { path: "/customer/tickets", label: "My Tickets", icon: "confirmation_number" },
+  { path: "/customer/help", label: "Help Center", icon: "menu_book" },
+];
+
+export default function Layout({ role = "agent" }) {
   const [theme, setTheme] = useState(
     () => localStorage.getItem("theme") || "dark",
   );
   const [collapsed, setCollapsed] = useState(false);
   const location = useLocation();
+  const navigate = useNavigate();
+
+  const navItems = role === "customer" ? CUSTOMER_NAV_ITEMS : AGENT_NAV_ITEMS;
+  const activeCustomer = (() => {
+    if (role !== "customer") return null;
+    try {
+      const raw = localStorage.getItem("activeCustomer");
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  })();
 
   // Sync theme to <html data-theme="..."> and save in localStorage
   useEffect(() => {
@@ -27,7 +44,7 @@ export default function Layout() {
   const toggleTheme = () =>
     setTheme((prev) => (prev === "dark" ? "light" : "dark"));
 
-  const currentPage = NAV_ITEMS.find((item) =>
+  const currentPage = navItems.find((item) =>
     location.pathname.startsWith(item.path),
   );
 
@@ -59,10 +76,21 @@ export default function Layout() {
           }}
         >
           {!collapsed && (
-            <div style={{ display: "flex", alignItems: "center", gap: "10px", minWidth: 0 }}>
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "10px",
+                minWidth: 0,
+              }}
+            >
               <span
                 className="material-symbols-outlined"
-                style={{ color: "var(--accent)", fontSize: "26px", flexShrink: 0 }}
+                style={{
+                  color: "var(--accent)",
+                  fontSize: "26px",
+                  flexShrink: 0,
+                }}
               >
                 support_agent
               </span>
@@ -71,7 +99,11 @@ export default function Layout() {
                   Resolution Hub
                 </div>
                 <div style={{ fontSize: "11px", color: "var(--text-muted)" }}>
-                  Knowledge Platform
+                  {role === "customer"
+                    ? activeCustomer
+                      ? `${activeCustomer.fullName} (#${activeCustomer.customerId})`
+                      : "Customer Portal"
+                    : "Agent Workspace"}
                 </div>
               </div>
             </div>
@@ -84,7 +116,10 @@ export default function Layout() {
             aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
             style={{ padding: "6px", flexShrink: 0 }}
           >
-            <span className="material-symbols-outlined" style={{ fontSize: "18px" }}>
+            <span
+              className="material-symbols-outlined"
+              style={{ fontSize: "18px" }}
+            >
               {collapsed ? "chevron_right" : "chevron_left"}
             </span>
           </button>
@@ -99,7 +134,7 @@ export default function Layout() {
             marginTop: "18px",
           }}
         >
-          {NAV_ITEMS.map((item) => (
+          {navItems.map((item) => (
             <NavLink
               key={item.path}
               to={item.path}
@@ -162,20 +197,33 @@ export default function Layout() {
             {currentPage ? currentPage.label : "Dashboard"}
           </h1>
 
-          {/* Light / Dark Toggle Button */}
-          <button
-            className="btn"
-            onClick={toggleTheme}
-            title="Toggle Light/Dark Mode"
-          >
-            <span
-              className="material-symbols-outlined"
-              style={{ fontSize: "18px", color: "var(--accent)" }}
+          {/* Portal Switch + Light/Dark Toggle */}
+          <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+            <button
+              className="btn"
+              onClick={() => navigate("/")}
+              title="Switch between Customer & Agent portals"
             >
-              {theme === "dark" ? "light_mode" : "dark_mode"}
-            </span>
-            <span>{theme === "dark" ? "Light" : "Dark"}</span>
-          </button>
+              <span className="material-symbols-outlined" style={{ fontSize: "18px" }}>
+                swap_horiz
+              </span>
+              <span>Switch Portal</span>
+            </button>
+
+            <button
+              className="btn"
+              onClick={toggleTheme}
+              title="Toggle Light/Dark Mode"
+            >
+              <span
+                className="material-symbols-outlined"
+                style={{ fontSize: "18px", color: "var(--accent)" }}
+              >
+                {theme === "dark" ? "light_mode" : "dark_mode"}
+              </span>
+              <span>{theme === "dark" ? "Light" : "Dark"}</span>
+            </button>
+          </div>
         </header>
 
         {/* Active Page Renders Here */}
